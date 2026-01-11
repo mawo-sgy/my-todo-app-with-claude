@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #e3f2fd;
+            padding: 10px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .input-section {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        #taskInput {
+            width: 100%;
+            padding: 16px 110px 16px 20px;
+            border: none;
+            border-radius: 50px;
+            font-size: 15px;
+            background: white;
+            color: #333;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        #taskInput::placeholder {
+            color: #aaa;
+        }
+
+        #taskInput:focus {
+            outline: none;
+            box-shadow: 0 6px 30px rgba(102, 126, 234, 0.2);
+        }
+
+        #addBtn {
+            position: absolute;
+            right: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+            white-space: nowrap;
+        }
+
+        #addBtn:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #todoList {
+            list-style: none;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f5f9fc;
+            border-radius: 8px;
+            gap: 10px;
+        }
+
+        .todo-item.completed {
+            opacity: 0.6;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .todo-checkbox {
+            width: 18px;
+            height: 18px;
+            min-width: 18px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .todo-text {
+            flex: 1;
+            font-size: 15px;
+            color: #333;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            max-width: 100%;
+        }
+
+        .delete-btn {
+            padding: 8px;
+            background: transparent;
+            color: #e57373;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 36px;
+            height: 36px;
+            transition: all 0.2s ease;
+        }
+
+        .delete-btn:hover {
+            color: #ef5350;
+            transform: scale(1.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 30px 20px;
+            font-size: 16px;
+        }
+
+        .database-item {
+            display: flex;
+            flex-direction: column;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f5f9fc;
+            border-radius: 8px;
+            gap: 5px;
+        }
+
+        .database-text {
+            font-size: 15px;
+            color: #333;
+            word-break: break-word;
+        }
+
+        .database-date {
+            font-size: 13px;
+            color: #888;
+            font-style: italic;
+        }
+
+        .clear-old-btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .clear-old-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .database-controls {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.15s ease;
+            outline: none !important;
+            -webkit-tap-highlight-color: transparent;
+            box-shadow: none !important;
+        }
+
+        .filter-btn:hover {
+            background: #f0f0ff;
+        }
+
+        .filter-btn:focus {
+            outline: none !important;
+            box-shadow: none !important;
+            border: 2px solid #667eea;
+        }
+
+        .filter-btn:active {
+            outline: none !important;
+            box-shadow: none !important;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            padding: 10px 22px;
+        }
+
+        .filter-btn.active:focus {
+            border: none !important;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            #taskInput {
+                padding: 14px 95px 14px 16px;
+                font-size: 14px;
+            }
+
+            #addBtn {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+
+            .todo-text {
+                font-size: 14px;
+            }
+
+            .delete-btn {
+                min-width: 32px;
+                height: 32px;
+            }
+
+            .delete-btn svg {
+                width: 18px;
+                height: 18px;
+            }
+
+            .filter-buttons {
+                gap: 8px;
+            }
+
+            .filter-btn {
+                padding: 6px 16px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>My Todo List</h1>
+        
+        <div class="input-section">
+            <input type="text" id="taskInput" placeholder="What needs to be done?" />
+            <button id="addBtn">Add Task</button>
+        </div>
+
+        <div class="filter-buttons">
+            <button class="filter-btn active" onclick="filterTodos('all')">All</button>
+            <button class="filter-btn" onclick="filterTodos('completed')">Completed</button>
+            <button class="filter-btn" onclick="filterTodos('uncompleted')">Uncompleted</button>
+            <button class="filter-btn" onclick="filterTodos('database')">Database</button>
+        </div>
+
+        <ul id="todoList"></ul>
+        <div id="databaseControls" class="database-controls" style="display: none;">
+            <button class="clear-old-btn" onclick="clearOldEntries()">Clear Entries Older Than 1 Year</button>
+        </div>
+    </div>
+
+    <script>
+        let todos = [];
+        let database = [];
+        let currentFilter = 'all';
+
+        function loadTodos() {
+            const stored = localStorage.getItem('todos');
+            if (stored) {
+                todos = JSON.parse(stored);
+            }
+            const storedDb = localStorage.getItem('database');
+            if (storedDb) {
+                database = JSON.parse(storedDb);
+            }
+            renderTodos();
+        }
+
+        function saveTodos() {
+            localStorage.setItem('todos', JSON.stringify(todos));
+            localStorage.setItem('database', JSON.stringify(database));
+        }
+
+        function addTodo() {
+            const input = document.getElementById('taskInput');
+            const text = input.value.trim();
+            
+            if (text === '') {
+                alert('Please enter a task!');
+                return;
+            }
+
+            const todo = {
+                id: Date.now(),
+                text: text,
+                completed: false
+            };
+
+            todos.push(todo);
+            saveTodos();
+            renderTodos();
+            input.value = '';
+        }
+
+        function toggleTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.completed = !todo.completed;
+                if (todo.completed) {
+                    const now = new Date();
+                    const day = String(now.getDate()).padStart(2, '0');
+                    const month = String(now.getMonth() + 1).padStart(2, '0');
+                    const year = now.getFullYear();
+                    const hours = String(now.getHours()).padStart(2, '0');
+                    const minutes = String(now.getMinutes()).padStart(2, '0');
+                    const seconds = String(now.getSeconds()).padStart(2, '0');
+                    
+                    todo.completedDate = `${day}/${month}/${year}, ${hours}:${minutes}:${seconds}`;
+                    
+                    // Add to database when completed
+                    const dbEntry = {
+                        id: todo.id,
+                        text: todo.text,
+                        completedDate: todo.completedDate
+                    };
+                    // Check if already in database, if not add it
+                    if (!database.find(d => d.id === todo.id)) {
+                        database.push(dbEntry);
+                    }
+                } else {
+                    delete todo.completedDate;
+                }
+                saveTodos();
+                renderTodos();
+            }
+        }
+
+        function deleteTodo(id) {
+            todos = todos.filter(t => t.id !== id);
+            saveTodos();
+            renderTodos();
+        }
+
+        function deleteFromDatabase(id) {
+            database = database.filter(d => d.id !== id);
+            saveTodos();
+            renderTodos();
+        }
+
+        function clearOldEntries() {
+            const oneYearAgo = new Date();
+            oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+            
+            const oldCount = database.length;
+            const toRemove = database.filter(d => {
+                const taskDate = new Date(d.completedDate);
+                return taskDate <= oneYearAgo;
+            }).length;
+            
+            if (toRemove === 0) {
+                alert('No entries older than 1 year found.');
+                return;
+            }
+            
+            // Confirmation dialog
+            const confirmed = confirm(
+                `⚠️ Warning: This will permanently delete ${toRemove} ${toRemove === 1 ? 'entry' : 'entries'} older than 1 year.\n\nThis action cannot be undone.\n\nAre you sure you want to continue?`
+            );
+            
+            if (!confirmed) {
+                return; // User clicked Cancel
+            }
+            
+            // Proceed with deletion
+            database = database.filter(d => {
+                const taskDate = new Date(d.completedDate);
+                return taskDate > oneYearAgo;
+            });
+            
+            alert(`✅ Successfully removed ${toRemove} old ${toRemove === 1 ? 'entry' : 'entries'} from database.`);
+            saveTodos();
+            renderTodos();
+        }
+
+        function filterTodos(filter) {
+            currentFilter = filter;
+            
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Show/hide clear old button based on filter
+            const controls = document.getElementById('databaseControls');
+            if (filter === 'database') {
+                controls.style.display = 'flex';
+            } else {
+                controls.style.display = 'none';
+            }
+            
+            renderTodos();
+        }
+
+        function getFilteredTodos() {
+            if (currentFilter === 'completed') {
+                return todos.filter(t => t.completed);
+            } else if (currentFilter === 'uncompleted') {
+                return todos.filter(t => !t.completed);
+            } else if (currentFilter === 'database') {
+                return database;
+            }
+            return todos;
+        }
+
+        function renderTodos() {
+            const list = document.getElementById('todoList');
+            const filteredTodos = getFilteredTodos();
+            
+            if (filteredTodos.length === 0) {
+                if (currentFilter === 'all') {
+                    list.innerHTML = '<div class="empty-state">No tasks yet. Add one above!</div>';
+                } else if (currentFilter === 'completed') {
+                    list.innerHTML = '<div class="empty-state">No completed tasks yet.</div>';
+                } else if (currentFilter === 'uncompleted') {
+                    list.innerHTML = '<div class="empty-state">No uncompleted tasks!</div>';
+                } else if (currentFilter === 'database') {
+                    list.innerHTML = '<div class="empty-state">No completed tasks in database yet.</div>';
+                }
+                return;
+            }
+
+            if (currentFilter === 'database') {
+                list.innerHTML = filteredTodos.map(todo => `
+                    <li class="database-item">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div style="flex: 1;">
+                                <span class="database-text">${todo.text}</span>
+                                <div class="database-date">Completed: ${todo.completedDate}</div>
+                            </div>
+                            <button class="delete-btn" onclick="deleteFromDatabase(${todo.id})" style="margin-left: 10px;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </li>
+                `).join('');
+            } else {
+                list.innerHTML = filteredTodos.map(todo => `
+                    <li class="todo-item ${todo.completed ? 'completed' : ''}">
+                        <input 
+                            type="checkbox" 
+                            class="todo-checkbox" 
+                            ${todo.completed ? 'checked' : ''}
+                            onchange="toggleTodo(${todo.id})"
+                        />
+                        <span class="todo-text">${todo.text}</span>
+                        <button class="delete-btn" onclick="deleteTodo(${todo.id})">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                <line x1="10" y1="11" x2="10" y2="17"></line>
+                                <line x1="14" y1="11" x2="14" y2="17"></line>
+                            </svg>
+                        </button>
+                    </li>
+                `).join('');
+            }
+        }
+
+        document.getElementById('addBtn').addEventListener('click', addTodo);
+        document.getElementById('taskInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addTodo();
+            }
+        });
+
+        loadTodos();
+    </script>
+</body>
+</html>
